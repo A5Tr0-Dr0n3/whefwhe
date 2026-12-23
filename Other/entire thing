@@ -1,0 +1,832 @@
+Microsoft Windows [Version 10.0.26300.10253]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\John Murder Drones>cd C:
+C:\Users\John Murder Drones
+
+C:\Users\John Murder Drones>cd C:\
+
+C:\>cd ADB
+
+C:\ADB>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\OneDrive - LMETB\Desktop\ThemePark-ADB-Stepper.ps1"
+ADB was not found. Install Android SDK Platform-Tools and make sure
+adb.exe is on PATH.
+At C:\Users\John Murder Drones\OneDrive -
+LMETB\Desktop\ThemePark-ADB-Stepper.ps1:29 char:5
++     throw "ADB was not found. Install Android SDK Platform-Tools and  ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (ADB was not fou...exe is
+   on PATH.:String) [], RuntimeException
+    + FullyQualifiedErrorId : ADB was not found. Install Android SDK Platf
+   orm-Tools and make sure adb.exe is on PATH.
+
+
+C:\ADB>set "PATH=%PATH%;C:\ADB"
+
+C:\ADB>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\OneDrive - LMETB\Desktop\ThemePark-ADB-Stepper.ps1"
+Checking ADB connection...
+Connected display: 1080x2340
+Make sure Theme Park is currently showing the exact screen from your screenshot.
+
+When Theme Park is ready on that screen, press ENTER or SPACE to capture the starting screen.
+/sdcard/Download/ThemePark-00-before.... 31.1 MB/s (934481 bytes in 0.029s)
+Saved screenshot: C:\Users\John Murder Drones\Downloads\ThemePark-00-before-pencil.png
+Tapping the Theme Park edit pencil at (1007, 2095)...
+
+Wait for the next Theme Park screen to finish loading, then press ENTER or SPACE.
+/sdcard/Download/ThemePark-01-after-.... 28.2 MB/s (915252 bytes in 0.031s)
+Saved screenshot: C:\Users\John Murder Drones\Downloads\ThemePark-01-after-pencil.png
+
+FIRST STEP COMPLETE.
+Send me ThemePark-01-after-pencil.png from your Downloads folder.
+I'll map the next screen and extend this stepper with the exact next actions.
+
+C:\ADB>adb shell screencap -p /sdcard/Download/ThemePark-03.png
+adb pull /sdcard/Download/ThemePark-03.png "%USERPROFILE%\Downloads\ThemePark-03.png"
+
+C:\ADB>adb pull /sdcard/Download/ThemePark-03.png "%USERPROFILE%\Downloads\ThemePark-03.png"
+/sdcard/Download/ThemePark-03.png: 1.... 14.5 MB/s (239401 bytes in 0.016s)
+
+C:\ADB>adb shell input keyevent 123 67 67 67 67 67 67
+adb shell input text 312166
+C:\ADB>adb shell input text 312166
+
+C:\ADB>adb shell screencap -p /sdcard/Download/ThemePark-04.png
+
+C:\ADB>adb pull /sdcard/Download/ThemePark-04.png "%USERPROFILE%\Downloads\ThemePark-04.png"
+/sdcard/Download/ThemePark-04.png: 1.... 18.3 MB/s (238092 bytes in 0.012s)
+
+C:\ADB>adb shell input keyevent 4
+
+C:\ADB>adb shell screencap -p /sdcard/Download/ThemePark-05.png
+
+C:\ADB>adb pull /sdcard/Download/ThemePark-05.png "%USERPROFILE%\Downloads\ThemePark-05.png"
+/sdcard/Download/ThemePark-05.png: 1.... 22.7 MB/s (384105 bytes in 0.016s)
+
+C:\ADB>powershell
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\ADB> $ErrorActionPreference = "Continue"
+PS C:\ADB>
+PS C:\ADB> # Find ADB
+PS C:\ADB> $adb = (Get-Command adb.exe -ErrorAction SilentlyContinue).Source
+
+PS C:\ADB> if (!$adb) { $adb = "C:\ADB\adb.exe" }
+PS C:\ADB> if (!(Test-Path $adb)) {
+>>     throw "ADB not found. Check C:\ADB."
+>> }
+PS C:\ADB>
+PS C:\ADB> # Check phone connection
+PS C:\ADB> $devices = & $adb devices
+PS C:\ADB> $connected = @($devices | Where-Object { $_ -match '^\S+\s+device$' })
+PS C:\ADB>
+PS C:\ADB> if ($connected.Count -ne 1) {
+>>     $devices
+>>     throw "Connect exactly one authorized phone."
+>> }
+PS C:\ADB>
+PS C:\ADB> # Create diagnostic folder
+PS C:\ADB> $downloads = Join-Path $env:USERPROFILE "Downloads"
+PS C:\ADB> $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+PS C:\ADB> $work = Join-Path $downloads "ThemePark-Phone-Diagnostics-$stamp"
+
+PS C:\ADB> New-Item -ItemType Directory -Force $work | Out-Null
+PS C:\ADB>
+PS C:\ADB> function Save-Adb {
+>>     param([string]$Name, [string[]]$Arguments)
+>>
+>>     $path = Join-Path $work $Name
+>>     try {
+>>         & $adb @Arguments 2>&1 |
+>>             Out-File -FilePath $path -Encoding utf8
+>>     }
+>>     catch {
+>>         $_ | Out-File -FilePath $path -Encoding utf8
+>>     }
+>> }
+PS C:\ADB>
+PS C:\ADB> Write-Host "Collecting phone information..." -ForegroundColor Cyan
+Collecting phone information...
+PS C:\ADB>
+PS C:\ADB> # Phone identity and Android version (no serial numbers)
+PS C:\ADB> Save-Adb "Manufacturer.txt" @("shell","getprop","ro.product.manufacturer")
+PS C:\ADB> Save-Adb "Model.txt" @("shell","getprop","ro.product.model")
+PS C:\ADB> Save-Adb "Device.txt" @("shell","getprop","ro.product.device")
+PS C:\ADB> Save-Adb "Android-Version.txt" @("shell","getprop","ro.build.version.release")
+PS C:\ADB> Save-Adb "Android-SDK.txt" @("shell","getprop","ro.build.version.sdk")
+PS C:\ADB> Save-Adb "OneUI-Version.txt" @("shell","getprop","ro.build.version.oneui")
+PS C:\ADB> Save-Adb "Build.txt" @("shell","getprop","ro.build.display.id")
+PS C:\ADB> Save-Adb "Security-Patch.txt" @("shell","getprop","ro.build.version.security_patch")
+PS C:\ADB> Save-Adb "CPU-Architecture.txt" @("shell","getprop","ro.product.cpu.abi")
+PS C:\ADB>
+PS C:\ADB> # Screen information
+PS C:\ADB> Save-Adb "Screen-Resolution.txt" @("shell","wm","size")
+PS C:\ADB> Save-Adb "Screen-Density.txt" @("shell","wm","density")
+PS C:\ADB> Save-Adb "Display-Details.txt" @("shell","dumpsys","display")
+PS C:\ADB> Save-Adb "Battery.txt" @("shell","dumpsys","battery")
+PS C:\ADB>
+PS C:\ADB> # Touchscreen and input hardware
+PS C:\ADB> Save-Adb "Input-Devices.txt" @("shell","dumpsys","input")
+PS C:\ADB> Save-Adb "Touch-Capabilities.txt" @("shell","getevent","-lp")
+PS C:\ADB>
+PS C:\ADB> # Current application and screen
+PS C:\ADB> Save-Adb "Current-Activity.txt" @("shell","dumpsys","activity","activities")
+PS C:\ADB> Save-Adb "Window-Focus.txt" @("shell","dumpsys","window")
+PS C:\ADB> Save-Adb "ADB-Version.txt" @("version")
+PS C:\ADB>
+PS C:\ADB> # Identify Samsung Theme Park / Good Lock packages
+PS C:\ADB> $packages = & $adb shell pm list packages 2>$null |
+>>     ForEach-Object { $_ -replace '^package:', '' } |
+>>     Where-Object {
+>>         $_ -match 'theme|goodlock|customization|themestore'
+>>     }
+PS C:\ADB>
+PS C:\ADB> $packages | Out-File (Join-Path $work "Relevant-Packages.txt") -Encoding utf8
+PS C:\ADB>
+PS C:\ADB> foreach ($pkg in $packages) {
+>>     $safeName = $pkg -replace '[^a-zA-Z0-9._-]', '_'
+>>     & $adb shell dumpsys package $pkg 2>&1 |
+>>         Select-String 'versionCode=|versionName=|firstInstallTime=|lastUpdateTime=|targetSdk=|minSdk=' |
+>>         Out-File (Join-Path $work "$safeName.txt") -Encoding utf8
+>> }
+PS C:\ADB>
+PS C:\ADB> # Capture current phone screen
+PS C:\ADB> Write-Host "Capturing screenshot..." -ForegroundColor Cyan
+Capturing screenshot...
+PS C:\ADB> $remoteShot = "/sdcard/Download/ThemePark-Diagnostic.png"
+PS C:\ADB> & $adb shell screencap -p $remoteShot
+PS C:\ADB> & $adb pull $remoteShot (Join-Path $work "Phone-Screenshot.png")
+/sdcard/Download/ThemePark-Diagnostic.png: 1 file pulled, 0 skipped. 27.1 MB/s (384138 bytes in 0.013s)
+PS C:\ADB>
+PS C:\ADB> # Capture visible interface hierarchy
+PS C:\ADB> Write-Host "Capturing interface hierarchy..." -ForegroundColor Cyan
+Capturing interface hierarchy...
+PS C:\ADB> & $adb shell uiautomator dump /sdcard/window.xml 2>&1 |
+>>     Out-File (Join-Path $work "UI-Dump-Status.txt") -Encoding utf8
+PS C:\ADB>
+PS C:\ADB> & $adb pull /sdcard/window.xml (Join-Path $work "UI-Hierarchy.xml")
+/sdcard/window.xml: 1 file pulled, 0 skipped. 1.4 MB/s (11872 bytes in 0.008s)
+PS C:\ADB>
+PS C:\ADB> # Package everything
+PS C:\ADB> $zip = Join-Path $downloads "ThemePark-Phone-Diagnostics-$stamp.zip"
+PS C:\ADB>
+PS C:\ADB> Compress-Archive -Path "$work\*" -DestinationPath $zip -Force
+PS C:\ADB>
+PS C:\ADB> Write-Host ""
+
+PS C:\ADB> Write-Host "DIAGNOSTICS COMPLETE!" -ForegroundColor Green
+DIAGNOSTICS COMPLETE!
+PS C:\ADB> Write-Host "Saved to:"
+Saved to:
+PS C:\ADB> Write-Host $zip -ForegroundColor Yellow
+C:\Users\John Murder Drones\Downloads\ThemePark-Phone-Diagnostics-20261223-204154.zip
+PS C:\ADB> adb shell input tap 764 2206
+PS C:\ADB> pause
+Press Enter to continue...:
+PS C:\ADB> adb shell screencap -p /sdcard/Download/ThemePark-05.png
+PS C:\ADB> adb pull /sdcard/Download/ThemePark-05.png "%USERPROFILE%\Downloads\ThemePark-05.png"
+adb: error: cannot create file/directory '%USERPROFILE%\Downloads\ThemePark-05.png': No such file or directory
+PS C:\ADB> adb pull /sdcard/Download/ThemePark-05.png "%USERPROFILE%\Downloads\ThemePark-05.png"
+adb: error: cannot create file/directory '%USERPROFILE%\Downloads\ThemePark-05.png': No such file or directory
+PS C:\ADB> adb pull /sdcard/Download/ThemePark-05.png "%USERPROFILE%\Downloads\ThemePark-01.png"
+adb: error: cannot create file/directory '%USERPROFILE%\Downloads\ThemePark-01.png': No such file or directory
+PS C:\ADB> adb shell screencap -p /sdcard/Download/ThemePark-05.png
+PS C:\ADB> adb pull /sdcard/Download/ThemePark-05.png "%USERPROFILE%\Downloads\ThemePark-05.png"
+adb: error: cannot create file/directory '%USERPROFILE%\Downloads\ThemePark-05.png': No such file or directory
+PS C:\ADB> cmd
+Microsoft Windows [Version 10.0.26300.10253]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\ADB>adb pull /sdcard/Download/ThemePark-05.png "C:\ADB\ThemePark-05.png"
+/sdcard/Download/ThemePark-05.png: 1.... 17.5 MB/s (920118 bytes in 0.050s)
+
+C:\ADB>powershell
+Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\ADB> $devices = & $adb devices
+The expression after '&' in a pipeline element produced an object that was
+not valid. It must result in a command name, a script block, or a
+CommandInfo object.
+At line:1 char:14
++ $devices = & $adb devices
++              ~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : BadExpression
+
+PS C:\ADB> adb.exe
+Android Debug Bridge version 1.0.41
+Version 37.0.3-16887417
+Installed as C:\ADB\adb.exe
+Running on Windows 10.0.26300
+
+global options:
+ -a                       listen on all network interfaces, not just localhost
+ -d                       use USB device (error if multiple devices connected)
+ -e                       use TCP/IP device (error if multiple TCP/IP devices available)
+ -s SERIAL                use device with given serial (overrides $ANDROID_SERIAL)
+ -t ID                    use device with given transport id
+ -H                       name of adb server host [default=localhost]
+ -P                       port of adb server [default=5037]
+ -L SOCKET                listen on given socket for adb server [default=tcp:localhost:5037]
+ --one-device SERIAL|USB  only allowed with 'start-server' or 'server nodaemon', server will only connect to one USB device, specified by a serial number or USB device address.
+ --exit-on-write-error    exit if stdout is closed
+
+general commands:
+ devices [-l]             list connected devices (-l for long output)
+ help                     show this help message
+ version                  show version num
+
+networking:
+ connect HOST[:PORT]      connect to a device via TCP/IP [default port=5555]
+ disconnect [HOST[:PORT]]
+     disconnect from given TCP/IP device [default port=5555], or all
+ pair [--qr | HOST[:PORT] [PAIRING_CODE]]
+     pair with a device for secure TCP/IP communication
+ forward --list           list all forward socket connections
+ forward [--no-rebind] LOCAL REMOTE
+     forward socket connection using:
+       tcp:<port> (<local> may be "tcp:0" to pick any open port)
+       localabstract:<unix domain socket name>
+       localreserved:<unix domain socket name>
+       localfilesystem:<unix domain socket name>
+       dev:<character device name>
+       dev-raw:<character device name> (open device in raw mode)
+       jdwp:<process pid> (remote only)
+       vsock:<CID>:<port> (remote only)
+       acceptfd:<fd> (listen only)
+ forward --remove LOCAL   remove specific forward socket connection
+ forward --remove-all     remove all forward socket connections
+ reverse --list           list all reverse socket connections from device
+ reverse [--no-rebind] REMOTE LOCAL
+     reverse socket connection using:
+       tcp:<port> (<remote> may be "tcp:0" to pick any open port)
+       localabstract:<unix domain socket name>
+       localreserved:<unix domain socket name>
+       localfilesystem:<unix domain socket name>
+ reverse --remove REMOTE  remove specific reverse socket connection
+ reverse --remove-all     remove all reverse socket connections from device
+ mdns check               check if mdns discovery is available
+ mdns services            list all discovered services
+
+file transfer:
+ push [--sync] [-z ALGORITHM] [-Z] LOCAL... REMOTE
+     copy local files/directories to device
+     -n: dry run: push files to device without storing to the filesystem
+     -q: suppress progress messages
+     -Z: disable compression
+     -z: enable compression with a specified algorithm (any/none/brotli/lz4/zstd)
+     --sync: only push files that have different timestamps on the host than the device
+ pull [-a] [-z ALGORITHM] [-Z] REMOTE... LOCAL
+     copy files/dirs from device
+     -a: preserve file timestamp and mode
+     -q: suppress progress messages
+     -Z: disable compression
+     -z: enable compression with a specified algorithm (any/none/brotli/lz4/zstd)
+ sync [-l] [-z ALGORITHM] [-Z] [all|data|odm|odm_dlkm|oem|product|system|system_dlkm|system_ext|vendor|vendor_dlkm]
+     sync a local build from $ANDROID_PRODUCT_OUT to the device (default all)
+     -l: list files that would be copied, but don't copy them
+     -n: dry run: push files to device without storing to the filesystem
+     -q: suppress progress messages
+     -Z: disable compression
+     -z: enable compression with a specified algorithm (any/none/brotli/lz4/zstd)
+
+shell:
+ shell [-e ESCAPE] [-n] [-Tt] [-x] [COMMAND...]
+     run remote shell command (interactive shell if no command given)
+     -e: choose escape character, or "none"; default '~'
+     -n: don't read from stdin
+     -T: disable pty allocation
+     -t: allocate a pty if on a tty (-tt: force pty allocation)
+     -x: disable remote exit codes and stdout/stderr separation
+ emu COMMAND              run emulator console command
+
+app installation (see also `adb shell cmd package help`):
+ install [-lrtsdg] [--instant] PACKAGE
+     push a single package to the device and install it
+ install-multiple [-lrtsdpg] [--instant] PACKAGE...
+     push multiple APKs to the device for a single package and install them
+ install-multi-package [-lrtsdpg] [--instant] PACKAGE...
+     push one or more packages to the device and install them atomically
+     -r: replace existing application
+     -t: allow test packages
+     -d: allow version code downgrade (debuggable packages only)
+     -p: partial application install (install-multiple only)
+     -g: grant all runtime permissions
+     --abi ABI: override platform's default ABI
+     --instant: cause the app to be installed as an ephemeral install app
+     --no-streaming: always push APK to device and invoke Package Manager as separate steps
+     --streaming: force streaming APK directly into Package Manager
+     --fastdeploy: [deprecated] use --deprecated-fastdeploy or `android install`
+     --deprecated-fastdeploy: use fast deploy (temporary; will be removed)
+     --no-fastdeploy: prevent use of fast deploy
+     --force-agent: force update of deployment agent when using fast deploy
+     --date-check-agent: update deployment agent when local version is newer and using fast deploy
+     --version-check-agent: update deployment agent when local version has different version code and using fast deploy
+     (See also `adb shell pm help` for more options.)
+ uninstall [-k] PACKAGE
+     remove this app package from the device
+     '-k': keep the data and cache directories
+
+debugging:
+ bugreport [PATH]
+     write bugreport to given PATH [default=bugreport.zip];
+     if PATH is a directory, the bug report is saved in that directory.
+     devices that don't support zipped bug reports output to stdout.
+ jdwp                     list pids of processes hosting a JDWP transport
+ logcat                   show device log (logcat --help for more)
+
+security:
+ disable-verity           disable dm-verity checking on userdebug builds
+ enable-verity            re-enable dm-verity checking on userdebug builds
+ keygen FILE
+     generate adb public/private key; private key stored in FILE,
+
+scripting:
+ wait-for[-TRANSPORT]-STATE...
+     wait for device to be in a given state
+     STATE: device, recovery, rescue, sideload, bootloader, or disconnect
+     TRANSPORT: usb, local, or any [default=any]
+ get-state                print offline | bootloader | device
+ get-serialno             print <serial-number>
+ get-devpath              print <device-path>
+ remount [-R]
+      remount partitions read-write. if a reboot is required, -R will
+      will automatically reboot the device.
+ reboot [bootloader|recovery|sideload|sideload-auto-reboot]
+     reboot the device; defaults to booting system image but
+     supports bootloader and recovery too. sideload reboots
+     into recovery and automatically starts sideload mode,
+     sideload-auto-reboot is the same but reboots after sideloading.
+ sideload OTAPACKAGE      sideload the given full OTA package
+ root                     restart adbd with root permissions
+ unroot                   restart adbd without root permissions
+ usb                      restart adbd listening on USB
+ tcpip PORT               restart adbd listening on TCP on PORT
+
+internal debugging:
+ start-server             ensure that there is a server running
+ kill-server              kill the server if it is running
+ reconnect                kick connection from host side to force reconnect
+ reconnect device         kick connection from device side to force reconnect
+ reconnect offline        reset offline/unauthorized devices to force reconnect
+
+usb:
+ attach                   attach a detached USB device
+ detach                   detach from a USB device to allow use by other processes
+environment variables:
+ $ADB_TRACE
+     comma/space separated list of debug info to log:
+     all,adb,sockets,packets,rwx,usb,sync,sysdeps,transport,jdwp,services,auth,fdevent,shell,incremental
+ $ADB_VENDOR_KEYS         colon-separated list of keys (files or directories)
+ $ANDROID_SERIAL          serial number to connect to (see -s)
+ $ANDROID_LOG_TAGS        tags to be used by logcat (see logcat --help)
+ $ADB_LOCAL_TRANSPORT_MAX_PORT max emulator scan port (default 5585, 16 emus)
+ $ADB_MDNS_AUTO_CONNECT   comma-separated list of mdns services to allow auto-connect (default adb-tls-connect)
+
+Online documentation: https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/user/adb.1.md
+
+PS C:\ADB> adb devices
+List of devices attached
+RZ8X10AFHPY     device
+
+PS C:\ADB>
+PS C:\ADB> $ErrorActionPreference = 'Stop'
+PS C:\ADB>
+PS C:\ADB> # Samsung Theme Park - Full Guided Automation
+PS C:\ADB> $adb = 'C:\ADB\adb.exe'
+PS C:\ADB> if (!(Test-Path $adb)) {
+>>     $adb = (Get-Command adb.exe -ErrorAction Stop).Source
+>> }
+PS C:\ADB>
+PS C:\ADB> $devices = & $adb devices
+PS C:\ADB> $connected = @($devices | Where-Object { $_ -match '^\S+\s+device$' })
+PS C:\ADB> if ($connected.Count -ne 1) {
+>>     throw 'Connect exactly one authorized phone.'
+>> }
+PS C:\ADB>
+PS C:\ADB> $model = (& $adb shell getprop ro.product.model | Out-String).Trim()
+PS C:\ADB> if ($model -ne 'SM-A155F') {
+>>     throw "Unexpected phone model: $model"
+>> }
+PS C:\ADB>
+PS C:\ADB> $size = (& $adb shell wm size | Out-String)
+PS C:\ADB> if ($size -notmatch '1080x2340') {
+>>     throw "Unexpected screen resolution: $size"
+>> }
+PS C:\ADB>
+PS C:\ADB> $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+PS C:\ADB> $folder = Join-Path $env:USERPROFILE "Downloads\ThemePark-$stamp"
+
+PS C:\ADB> New-Item -ItemType Directory -Force $folder | Out-Null
+PS C:\ADB>
+PS C:\ADB> function Wait-Next($message) {
+>>     Write-Host "`n$message" -ForegroundColor Cyan
+>>     Write-Host 'Press ENTER or SPACE when ready.'
+>>     do {
+>>         $key = [Console]::ReadKey($true)
+>>     } until ($key.Key -in @([ConsoleKey]::Enter,[ConsoleKey]::Spacebar))
+>> }
+PS C:\ADB>
+PS C:\ADB> function Tap($x,$y) {
+>>     & $adb shell input tap $x $y
+>>     if ($LASTEXITCODE -ne 0) { throw 'ADB tap failed.' }
+>> }
+PS C:\ADB>
+PS C:\ADB> function Shot($name) {
+>>     $remote = "/sdcard/Download/$name"
+>>     & $adb shell screencap -p $remote | Out-Null
+>>     & $adb pull $remote (Join-Path $folder $name) | Out-Null
+>>     Write-Host "Screenshot: $name" -ForegroundColor Green
+>> }
+PS C:\ADB>
+PS C:\ADB> function Get-UI {
+>>     & $adb shell uiautomator dump /sdcard/window.xml | Out-Null
+>>     if ($LASTEXITCODE -ne 0) { throw 'UI hierarchy capture failed.' }
+>>
+>>     $local = Join-Path $folder 'Current-UI.xml'
+>>     & $adb pull /sdcard/window.xml $local | Out-Null
+>>     if (!(Test-Path $local)) { throw 'UI XML missing.' }
+>>
+>>     return [xml](Get-Content -LiteralPath $local -Raw)
+>> }
+PS C:\ADB>
+PS C:\ADB> function Bounds($node) {
+>>     if (!$node) { return $null }
+>>     $m = [regex]::Match($node.GetAttribute('bounds'),
+>>         '\[(\d+),(\d+)\]\[(\d+),(\d+)\]')
+>>     if (!$m.Success) { return $null }
+>>     return @(
+>>         [int]$m.Groups[1].Value,
+>>         [int]$m.Groups[2].Value,
+>>         [int]$m.Groups[3].Value,
+>>         [int]$m.Groups[4].Value
+>>     )
+>> }
+PS C:\ADB>
+PS C:\ADB> function Find-Text($doc,$label,$minY=0) {
+>>     foreach ($node in $doc.SelectNodes('//node')) {
+>>         $txt = ($node.GetAttribute('text') -replace '\s+',' ').Trim()
+>>         if ($txt -ine $label) { continue }
+>>
+>>         $b = Bounds $node
+>>         if (!$b -or $b[1] -lt $minY) { continue }
+>>
+>>         $candidate = $node
+>>         $parent = $node
+>>
+>>         while ($parent -and $parent.Name -eq 'node') {
+>>             if ($parent.GetAttribute('clickable') -eq 'true') {
+>>                 $candidate = $parent
+>>                 break
+>>             }
+>>             $parent = $parent.ParentNode
+>>         }
+>>         return $candidate
+>>     }
+>>     return $null
+>> }
+PS C:\ADB>
+PS C:\ADB> function Tap-Node($node) {
+>>     $b = Bounds $node
+>>     if (!$b) { throw 'Could not determine UI control position.' }
+>>     $x = [math]::Round(($b[0]+$b[2])/2)
+>>     $y = [math]::Round(($b[1]+$b[3])/2)
+>>     Tap $x $y
+>> }
+PS C:\ADB>
+PS C:\ADB> function Set-Hex($colour,$label) {
+>>     Wait-Next "Colour picker for $label should now be open."
+>>
+>>     Shot "Picker-$label.png"
+>>     $doc = Get-UI
+>>
+>>     $edit = $doc.SelectSingleNode(
+>>         "//node[@class='android.widget.EditText']"
+>>     )
+>>     if (!$edit) {
+>>         throw "HEX field not detected for $label. Stopping safely."
+>>     }
+>>
+>>     $b = Bounds $edit
+>>     Tap ([math]::Round(($b[0]+$b[2])/2)) `
+>>         ([math]::Round(($b[1]+$b[3])/2))
+>>
+>>     # Clear previous six-character HEX value.
+>>     & $adb shell input keyevent 123
+>>     1..12 | ForEach-Object {
+>>         & $adb shell input keyevent 67
+>>     }
+>>
+>>     & $adb shell input text $colour
+>>
+>>     Shot "Entered-$label.png"
+>>
+>>     Wait-Next "Check that $colour is displayed for $label."
+>>
+>>     # Confirm the colour. This coordinate was verified against
+>>     # your phone's actual UI hierarchy.
+>>     Tap 764 2206
+>>
+>>     Wait-Next "Wait for $label to return to the style editor."
+>>     Shot "Confirmed-$label.png"
+>> }
+PS C:\ADB>
+PS C:\ADB> # Main colour 312166 was already entered and confirmed.
+PS C:\ADB> Write-Host "Phone: $model" -ForegroundColor Green
+Phone: SM-A155F
+PS C:\ADB> Write-Host 'Starting from the Theme Park style selection screen.'
+
+Starting from the Theme Park style selection screen.
+PS C:\ADB>
+PS C:\ADB> Shot '00-start.png'
+/sdcard/Download/00-start.png: 1 fil.... 30.1 MB/s (919853 bytes in 0.029s)
+Screenshot: 00-start.png
+PS C:\ADB>
+PS C:\ADB> Wait-Next 'Make sure Theme Park is on Select a theme style.'
+
+Make sure Theme Park is on Select a theme style.
+Press ENTER or SPACE when ready.
+PS C:\ADB>
+PS C:\ADB> # Open the style editor.
+PS C:\ADB> Tap 1002 2085
+PS C:\ADB>
+PS C:\ADB> Wait-Next 'The style editor should now be open.'
+
+The style editor should now be open.
+Press ENTER or SPACE when ready.
+PS C:\ADB> Shot '01-style-editor.png'
+/sdcard/Download/01-style-editor.png.... 33.3 MB/s (903379 bytes in 0.026s)
+Screenshot: 01-style-editor.png
+PS C:\ADB>
+PS C:\ADB> # Theme Park semantic palette.
+PS C:\ADB> $colours = [ordered]@{
+>>     'Background'          = '201B31'
+>>     'On background'       = 'F2EDFF'
+>>     'Surface'             = '312166'
+>>     'On surface'          = 'F2EDFF'
+>>     'Surface variant'     = '482C6A'
+>>     'On surface variant'  = 'E5DDF2'
+>>     'Primary'             = '5A5593'
+>>     'On primary'          = 'FFFFFF'
+>>     'Secondary'           = 'A810A2'
+>>     'On secondary'        = 'FFFFFF'
+>>     'Tertiary'            = 'A4C564'
+>>     'On tertiary'         = '201B31'
+>>     'Outline'             = 'A4C564'
+>>     'Outline variant'     = '5A5593'
+>> }
+PS C:\ADB>
+PS C:\ADB> $done = @{}
+PS C:\ADB>
+PS C:\ADB> # Scan visible style chips and horizontally scroll for further chips.
+PS C:\ADB> for ($pass = 0; $pass -lt 7; $pass++) {
+>>     $doc = Get-UI
+>>     $new = 0
+>>
+>>     foreach ($label in $colours.Keys) {
+>>         if ($done.ContainsKey($label)) { continue }
+>>
+>>         $node = Find-Text $doc $label 1550
+>>         if (!$node) { continue }
+>>
+>>         Write-Host "`nSetting $label to #$($colours[$label])" `
+>>             -ForegroundColor Yellow
+>>
+>>         Tap-Node $node
+>>         Set-Hex $colours[$label] $label
+>>
+>>         $done[$label] = $true
+>>         $new++
+>>         $doc = Get-UI
+>>     }
+>>
+>>     if ($done.Count -eq $colours.Count) { break }
+>>
+>>     # Look for the horizontally scrollable style chip row.
+>>     $scroll = $null
+>>     foreach ($node in $doc.SelectNodes('//node')) {
+>>         if ($node.GetAttribute('class') -match 'HorizontalScrollView' -or
+>>             ($node.GetAttribute('scrollable') -eq 'true' -and
+>>              $node.GetAttribute('class') -match 'ScrollView')) {
+>>             $b = Bounds $node
+>>             if ($b -and $b[1] -gt 1500) {
+>>                 $scroll = $b
+>>                 break
+>>             }
+>>         }
+>>     }
+>>
+>>     if (!$scroll) { break }
+>>
+>>     if ($new -eq 0 -and $pass -gt 1) { break }
+>>
+>>     $y = [math]::Round(($scroll[1]+$scroll[3])/2)
+>>     $right = $scroll[2]-40
+>>     $left = $scroll[0]+40
+>>
+>>     Wait-Next 'Scroll to the next group of style colours.'
+>>     & $adb shell input swipe $right $y $left $y 450
+>>     Start-Sleep -Milliseconds 400
+>> }
+
+ERROR: could not get idle state.
+/sdcard/window.xml: 1 file pulled, 0...ed. 0.8 MB/s (11872 bytes in 0.014s)
+
+Scroll to the next group of style colours.
+Press ENTER or SPACE when ready.
+ERROR: could not get idle state.
+/sdcard/window.xml: 1 file pulled, 0...ed. 2.2 MB/s (11872 bytes in 0.005s)
+
+Scroll to the next group of style colours.
+Press ENTER or SPACE when ready.
+ERROR: could not get idle state.
+/sdcard/window.xml: 1 file pulled, 0...ed. 2.0 MB/s (11872 bytes in 0.006s)
+PS C:\ADB>
+PS C:\ADB> Write-Host "`nColours successfully entered:" -ForegroundColor Green
+
+Colours successfully entered:
+PS C:\ADB> $done.Keys | ForEach-Object { Write-Host "  $_ : #$($colours[$_])" }
+PS C:\ADB>
+PS C:\ADB> $missing = @($colours.Keys | Where-Object { !$done.ContainsKey($_) })
+PS C:\ADB> if ($missing.Count -gt 0) {
+>>     Write-Warning "These style labels were not exposed by the UI: $($missing -join ', ')"
+>> }
+WARNING: These style labels were not exposed by the UI: Background, On
+background, Surface, On surface, Surface variant, On surface variant,
+Primary, On primary, Secondary, On secondary, Tertiary, On tertiary,
+Outline, Outline variant
+PS C:\ADB>
+PS C:\ADB> # Close the style editor using its checkmark.
+PS C:\ADB> Wait-Next 'Review the edited style. Press Enter to finish editing.'
+
+Review the edited style. Press Enter to finish editing.
+Press ENTER or SPACE when ready.
+PS C:\ADB> Shot '02-before-style-confirm.png'
+
+/sdcard/Download/02-before-style-con.... 26.4 MB/s (903926 bytes in 0.033s)
+Screenshot: 02-before-style-confirm.png
+PS C:\ADB> Tap 1008 2255
+PS C:\ADB>
+PS C:\ADB> Wait-Next 'Wait for the main theme preview to return.'
+
+Wait for the main theme preview to return.
+Press ENTER or SPACE when ready.
+PS C:\ADB> Shot '03-main-preview.png'
+/sdcard/Download/03-main-preview.png.... 20.0 MB/s (376924 bytes in 0.018s)
+Screenshot: 03-main-preview.png
+PS C:\ADB>
+PS C:\ADB> # Save theme using the top-right download icon.
+PS C:\ADB> Wait-Next 'Ready to save the theme.'
+
+Ready to save the theme.
+Press ENTER or SPACE when ready.
+PS C:\ADB> Tap 1017 160
+PS C:\ADB>
+PS C:\ADB> Wait-Next 'Wait for the theme naming dialog.'
+
+Wait for the theme naming dialog.
+Press ENTER or SPACE when ready.
+PS C:\ADB> Shot '04-save-dialog.png'
+/sdcard/Download/04-save-dialog.png:.... 30.0 MB/s (903988 bytes in 0.029s)
+Screenshot: 04-save-dialog.png
+PS C:\ADB>
+PS C:\ADB> $doc = Get-UI
+
+ERROR: could not get idle state.
+/sdcard/window.xml: 1 file pulled, 0...ed. 1.8 MB/s (11872 bytes in 0.006s)
+PS C:\ADB> $edit = $doc.SelectSingleNode(
+>>     "//node[@class='android.widget.EditText']"
+>> )
+PS C:\ADB> if (!$edit) {
+>>     throw 'Theme name field was not found. See the saved screenshot.'
+>> }
+PS C:\ADB>
+PS C:\ADB> $b = Bounds $edit
+PS C:\ADB> Tap ([math]::Round(($b[0]+$b[2])/2)) `
+>>     ([math]::Round(($b[1]+$b[3])/2))
+PS C:\ADB>
+PS C:\ADB> & $adb shell input keyevent 123
+PS C:\ADB> 1..30 | ForEach-Object { & $adb shell input keyevent 67 }
+PS C:\ADB> & $adb shell input text 'StarryNight'
+PS C:\ADB>
+PS C:\ADB> Shot '05-theme-name.png'
+/sdcard/Download/05-theme-name.png: .... 18.0 MB/s (137905 bytes in 0.007s)
+Screenshot: 05-theme-name.png
+PS C:\ADB> Wait-Next 'Check the theme name is StarryNight.'
+
+Check the theme name is StarryNight.
+Press ENTER or SPACE when ready.
+PS C:\ADB>
+PS C:\ADB> # Confirm the save dialog.
+PS C:\ADB> $doc = Get-UI
+/sdcard/window.xml: 1 file pulled, 0...ed. 2.1 MB/s (11599 bytes in 0.005s)
+PS C:\ADB> $button = Find-Text $doc 'OK'
+PS C:\ADB> if (!$button) { $button = Find-Text $doc 'Save' }
+PS C:\ADB> if (!$button) { throw 'Save confirmation button not found.' }
+Save confirmation button not found.
+At line:1 char:17
++ if (!$button) { throw 'Save confirmation button not found.' }
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Save confirmation button
+   not found.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Save confirmation button not found.
+
+PS C:\ADB> Tap-Node $button
+Could not determine UI control position.
+At line:3 char:16
++     if (!$b) { throw 'Could not determine UI control position.' }
++                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Could not determine UI co
+   ntrol position.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Could not determine UI control position.
+
+PS C:\ADB>
+PS C:\ADB> Wait-Next 'Wait for the saved theme list.'
+
+Wait for the saved theme list.
+Press ENTER or SPACE when ready.
+PS C:\ADB> Shot '06-saved-theme.png'
+/sdcard/Download/06-saved-theme.png:.... 17.3 MB/s (137917 bytes in 0.008s)
+Screenshot: 06-saved-theme.png
+PS C:\ADB>
+PS C:\ADB> # Select the newly saved theme.
+PS C:\ADB> $doc = Get-UI
+/sdcard/window.xml: 1 file pulled, 0...ed. 2.0 MB/s (11599 bytes in 0.005s)
+PS C:\ADB> $theme = Find-Text $doc 'StarryNight'
+PS C:\ADB> if (!$theme) {
+>>     throw 'Theme saved, but StarryNight was not found in the theme list.'
+>> }
+Theme saved, but StarryNight was not found in the theme list.
+At line:2 char:5
++     throw 'Theme saved, but StarryNight was not found in the theme li ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Theme saved, bu...the the
+   me list.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Theme saved, but StarryNight was not found i
+   n the theme list.
+
+PS C:\ADB> Tap-Node $theme
+Could not determine UI control position.
+At line:3 char:16
++     if (!$b) { throw 'Could not determine UI control position.' }
++                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Could not determine UI co
+   ntrol position.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Could not determine UI control position.
+
+PS C:\ADB>
+PS C:\ADB> Wait-Next 'Wait for the theme Apply screen.'
+
+Wait for the theme Apply screen.
+Press ENTER or SPACE when ready.
+PS C:\ADB> Shot '07-theme-selected.png'
+/sdcard/Download/07-theme-selected.p.... 15.0 MB/s (137917 bytes in 0.009s)
+Screenshot: 07-theme-selected.png
+PS C:\ADB>
+PS C:\ADB> $doc = Get-UI
+/sdcard/window.xml: 1 file pulled, 0...ed. 2.3 MB/s (11599 bytes in 0.005s)
+PS C:\ADB> $apply = Find-Text $doc 'Apply'
+PS C:\ADB> if (!$apply) {
+>>     throw 'Apply button not found. Theme is saved but not yet applied.'
+>> }
+Apply button not found. Theme is saved but not yet applied.
+At line:2 char:5
++     throw 'Apply button not found. Theme is saved but not yet applied ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Apply button no...ot yet
+   applied.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Apply button not found. Theme is saved but n
+   ot yet applied.
+
+PS C:\ADB> Tap-Node $apply
+Could not determine UI control position.
+At line:3 char:16
++     if (!$b) { throw 'Could not determine UI control position.' }
++                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Could not determine UI co
+   ntrol position.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Could not determine UI control position.
+
+PS C:\ADB>
+PS C:\ADB> Wait-Next 'Wait for the theme to finish applying.'
+
+Wait for the theme to finish applying.
+Press ENTER or SPACE when ready.
+PS C:\ADB> Shot '08-applied.png'
+/sdcard/Download/08-applied.png: 1 f.... 16.1 MB/s (137917 bytes in 0.008s)
+Screenshot: 08-applied.png
+PS C:\ADB>
+PS C:\ADB> Write-Host "`nTHEME AUTOMATION FINISHED" -ForegroundColor Green
+
+THEME AUTOMATION FINISHED
+PS C:\ADB> Write-Host "Theme name: StarryNight"
+Theme name: StarryNight
+PS C:\ADB> Write-Host "Colours configured: $($done.Count)"
+Colours configured: 0
+PS C:\ADB> Write-Host "Screenshots and UI records: $folder"
+Screenshots and UI records: C:\Users\John Murder Drones\Downloads\ThemePark-20261223-205259
+PS C:\ADB> Write-Host "Review the final screenshot: 08-applied.png"
+Review the final screenshot: 08-applied.png
+PS C:\ADB>
